@@ -483,3 +483,108 @@ else
 {
     riskLevel = "Unacceptable Risk";
 }
+
+// 2.6 Final Financing Report
+string reportTop    = "╔" + new string('═', 92) + "╗";
+string reportBottom = "╚" + new string('═', 92) + "╝";
+string sectionLine  = new string('─', 94);
+
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine(reportTop);
+Console.WriteLine($"║{"SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT",69}{"",23}║");
+Console.WriteLine(reportBottom);
+Console.ResetColor();
+
+Console.WriteLine($"{"Customer Reference",-36}: {customerReference}");
+Console.WriteLine($"{"Application Date",-36}: {applicationDate.ToString("dd/MM/yyyy", culture)}");
+
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(sectionLine);
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine("CUSTOMER PROFILE");
+Console.ResetColor();
+Console.WriteLine($"{"Full Name",-36}: {fullName}");
+Console.WriteLine($"{"National ID",-36}: {maskedNationalId}");
+Console.WriteLine($"{"Email",-36}: {email}");
+Console.WriteLine($"{"Email Provider",-36}: {emailProvider}");
+Console.WriteLine($"{"Date of Birth",-36}: {dateOfBirth.ToString("dd/MM/yyyy", culture)}");
+Console.WriteLine($"{"Age",-36}: {ageYears} years");
+Console.WriteLine($"{"Employment Start Date",-36}: {employmentStartDate.ToString("dd/MM/yyyy", culture)}");
+Console.WriteLine($"{"Employment Duration",-36}: {employmentMonths} months");
+
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(sectionLine);
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine("REQUESTED FINANCING");
+Console.ResetColor();
+Console.WriteLine($"{"Financing Amount",-36}: {Math.Round(requestedAmount, 2, MidpointRounding.AwayFromZero).ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Financing Duration",-36}: {durationMonths} months");
+Console.WriteLine($"{"Annual Interest Rate",-36}: {Math.Round(annualInterestRate, 2, MidpointRounding.AwayFromZero).ToString("F2", culture)}%");
+
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(sectionLine);
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine("FINANCIAL POSITION");
+Console.ResetColor();
+Console.WriteLine($"{"Monthly Net Income",-36}: {Math.Round(monthlyNetIncome, 2, MidpointRounding.AwayFromZero).ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Monthly Living Expenses",-36}: {Math.Round(monthlyLivingExpenses, 2, MidpointRounding.AwayFromZero).ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Existing Monthly Debt Payments",-36}: {Math.Round(existingMonthlyDebt, 2, MidpointRounding.AwayFromZero).ToString("N2", culture)} EGP");
+
+Console.Write($"{"Disposable Income Before Financing",-36}: ");
+if (disposableIncomeBefore < 0m) Console.ForegroundColor = ConsoleColor.Red;
+Console.WriteLine($"{disposableIncomeBefore.ToString("N2", culture)} EGP");
+Console.ResetColor();
+
+Console.WriteLine($"{"Current Debt-to-Income Ratio",-36}: {currentDtiDisplay.ToString("F2", culture)}%");
+Console.WriteLine($"{"Total Monthly Debt After Financing",-36}: {totalMonthlyDebtAfter.ToString("N2", culture)} EGP");
+
+Console.Write($"{"Updated Debt-to-Income Ratio",-36}: ");
+if (updatedDtiExact > 40m) Console.ForegroundColor = ConsoleColor.Red;
+Console.WriteLine($"{updatedDtiDisplay.ToString("F2", culture)}%");
+Console.ResetColor();
+
+Console.Write($"{"Remaining Monthly Income",-36}: ");
+if (remainingMonthlyIncome < 2000m) Console.ForegroundColor = ConsoleColor.Red;
+Console.WriteLine($"{remainingMonthlyIncome.ToString("N2", culture)} EGP");
+Console.ResetColor();
+
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(sectionLine);
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine("FINANCING PLANS COMPARISON");
+Console.ResetColor();
+Console.WriteLine($"{"EGP",-24} {"Flat Interest",18} {"Reducing Balance",22} {"Difference",18}");
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(new string('─', 85));
+Console.ResetColor();
+Console.WriteLine($"{"Monthly Installment",-24} {flatMonthlyInstallment.ToString("N2", culture),18} {reducingMonthlyInstallment.ToString("N2", culture),22} {installmentDifference.ToString("N2", culture),18}");
+Console.WriteLine($"{"Total Interest",-24} {flatTotalInterest.ToString("N2", culture),18} {reducingTotalInterest.ToString("N2", culture),22} {interestDifference.ToString("N2", culture),18}");
+Console.WriteLine($"{"Total Repayment",-24} {flatTotalRepayment.ToString("N2", culture),18} {reducingTotalRepayment.ToString("N2", culture),22} {repaymentDifference.ToString("N2", culture),18}");
+Console.WriteLine();
+Console.Write($"{"Lower Total Cost",-36}: ");
+Console.ForegroundColor = ConsoleColor.Green;
+Console.WriteLine(lowerTotalCostPlan);
+Console.ResetColor();
+
+Console.ForegroundColor = ConsoleColor.DarkGray;
+Console.WriteLine(sectionLine);
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine("RISK AND ELIGIBILITY");
+Console.ResetColor();
+
+Console.Write($"{"Risk Classification",-36}: ");
+if (riskLevel == "Low Risk")
+{
+    Console.ForegroundColor = ConsoleColor.Green;
+}
+else if (riskLevel == "Unacceptable Risk")
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+}
+Console.WriteLine(riskLevel);
+Console.ResetColor();
+
+Console.Write($"{"Application Decision",-36}: ");
+Console.ForegroundColor = isApproved ? ConsoleColor.Green : ConsoleColor.Red;
+Console.WriteLine(applicationDecision);
+Console.ResetColor();
