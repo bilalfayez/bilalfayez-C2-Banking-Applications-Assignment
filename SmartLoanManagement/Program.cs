@@ -414,3 +414,13 @@ else
 {
     lowerTotalCostPlan = "Both plans cost the same";
 }
+
+// 2.2 Financial Assessment
+decimal disposableIncomeBefore = Math.Round(monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebt, 2, MidpointRounding.AwayFromZero);
+decimal currentDtiExact = (existingMonthlyDebt / monthlyNetIncome) * 100m;
+decimal totalMonthlyDebtAfter = Math.Round(existingMonthlyDebt + reducingMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
+decimal updatedDtiExact = (totalMonthlyDebtAfter / monthlyNetIncome) * 100m;
+decimal remainingMonthlyIncome = Math.Round(monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebtAfter, 2, MidpointRounding.AwayFromZero);
+
+decimal currentDtiDisplay = Math.Round(currentDtiExact, 2, MidpointRounding.AwayFromZero);
+decimal updatedDtiDisplay = Math.Round(updatedDtiExact, 2, MidpointRounding.AwayFromZero);
