@@ -331,3 +331,86 @@ if (applicationDate.Day < employmentStartDate.Day)
 {
     employmentMonths--;
 }
+
+// 2.3 Financing Plans and Comparison
+decimal annualRate = annualInterestRate / 100m;
+decimal monthlyRate = annualRate / 12m;
+
+// Flat interest plan
+decimal flatTotalInterest = Math.Round(requestedAmount * annualRate * durationMonths / 12m, 2, MidpointRounding.AwayFromZero);
+decimal flatTotalRepayment = Math.Round(requestedAmount + flatTotalInterest, 2, MidpointRounding.AwayFromZero);
+decimal flatMonthlyInstallment = Math.Round(flatTotalRepayment / durationMonths, 2, MidpointRounding.AwayFromZero);
+
+// Reducing balance plan
+decimal reducingMonthlyInstallment;
+if (annualInterestRate == 0m)
+{
+    reducingMonthlyInstallment = Math.Round(requestedAmount / durationMonths, 2, MidpointRounding.AwayFromZero);
+}
+else if (durationMonths <= 120 && annualInterestRate <= 1000m)
+{
+    decimal growthFactor = 1m;
+    decimal onePlusRate = 1m + monthlyRate;
+    for (int i = 0; i < durationMonths; i++)
+    {
+        growthFactor *= onePlusRate;
+    }
+
+    reducingMonthlyInstallment = Math.Round(
+        requestedAmount * monthlyRate * growthFactor / (growthFactor - 1m),
+        2,
+        MidpointRounding.AwayFromZero);
+}
+else
+{
+    double rDouble = (double)annualInterestRate / 100.0 / 12.0;
+    double factorDouble = Math.Pow(1.0 + rDouble, durationMonths);
+    if (double.IsInfinity(factorDouble))
+    {
+        reducingMonthlyInstallment = Math.Round(requestedAmount * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    }
+    else
+    {
+        double rawInstallment = (double)requestedAmount * rDouble * factorDouble / (factorDouble - 1.0);
+        reducingMonthlyInstallment = Math.Round((decimal)rawInstallment, 2, MidpointRounding.AwayFromZero);
+    }
+}
+
+// Calculate reducing balance total interest from repayment schedule simulation
+decimal reducingTotalInterest = 0m;
+decimal simBalance = requestedAmount;
+for (int month = 1; month <= durationMonths; month++)
+{
+    decimal monthInterest = Math.Round(simBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    reducingTotalInterest += monthInterest;
+
+    if (month < durationMonths)
+    {
+        decimal monthPrincipal = reducingMonthlyInstallment - monthInterest;
+        simBalance -= monthPrincipal;
+    }
+    else
+    {
+        simBalance = 0m;
+    }
+}
+
+decimal reducingTotalRepayment = Math.Round(requestedAmount + reducingTotalInterest, 2, MidpointRounding.AwayFromZero);
+
+decimal installmentDifference = Math.Abs(flatMonthlyInstallment - reducingMonthlyInstallment);
+decimal interestDifference = Math.Abs(flatTotalInterest - reducingTotalInterest);
+decimal repaymentDifference = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+string lowerTotalCostPlan;
+if (reducingTotalRepayment < flatTotalRepayment)
+{
+    lowerTotalCostPlan = "Reducing Balance";
+}
+else if (flatTotalRepayment < reducingTotalRepayment)
+{
+    lowerTotalCostPlan = "Flat Interest";
+}
+else
+{
+    lowerTotalCostPlan = "Both plans cost the same";
+}
