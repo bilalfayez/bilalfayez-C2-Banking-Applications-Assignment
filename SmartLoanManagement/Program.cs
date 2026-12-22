@@ -588,3 +588,62 @@ Console.Write($"{"Application Decision",-36}: ");
 Console.ForegroundColor = isApproved ? ConsoleColor.Green : ConsoleColor.Red;
 Console.WriteLine(applicationDecision);
 Console.ResetColor();
+
+if (isApproved)
+{
+    DateOnly firstPaymentDate = applicationDate.AddMonths(1);
+    DateOnly finalPaymentDate = applicationDate.AddMonths(durationMonths);
+
+    Console.WriteLine($"{"First Payment Date",-36}: {firstPaymentDate.ToString("dd/MM/yyyy", culture)}");
+    Console.WriteLine($"{"Final Payment Date",-36}: {finalPaymentDate.ToString("dd/MM/yyyy", culture)}");
+
+    Console.ForegroundColor = ConsoleColor.DarkGray;
+    Console.WriteLine(sectionLine);
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+    Console.ResetColor();
+    Console.WriteLine($"{"No.",-4} {"Due Date",-12} {"Opening Balance",16} {"Payment",12} {"Interest",12} {"Principal",14} {"Closing Balance",16}");
+    Console.ForegroundColor = ConsoleColor.DarkGray;
+    Console.WriteLine(new string('─', 92));
+    Console.ResetColor();
+
+    decimal openingBalance = requestedAmount;
+    for (int month = 1; month <= durationMonths; month++)
+    {
+        DateOnly dueDate = applicationDate.AddMonths(month);
+        decimal interest = Math.Round(openingBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+        decimal payment;
+        decimal principal;
+        decimal closingBalance;
+
+        if (month < durationMonths)
+        {
+            payment = reducingMonthlyInstallment;
+            principal = payment - interest;
+            closingBalance = openingBalance - principal;
+        }
+        else
+        {
+            principal = openingBalance;
+            payment = openingBalance + interest;
+            closingBalance = 0m;
+        }
+
+        Console.WriteLine($"{month,-4} {dueDate.ToString("dd/MM/yyyy", culture),-12} {openingBalance.ToString("N2", culture),16} {payment.ToString("N2", culture),12} {interest.ToString("N2", culture),12} {principal.ToString("N2", culture),14} {closingBalance.ToString("N2", culture),16}");
+
+        openingBalance = closingBalance;
+    }
+}
+else
+{
+    Console.ForegroundColor = ConsoleColor.DarkGray;
+    Console.WriteLine(sectionLine);
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("REJECTION REASONS");
+    Console.Write(rejectionReasons.ToString());
+    Console.ResetColor();
+}
+
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine(reportBottom);
+Console.ResetColor();
