@@ -424,3 +424,62 @@ decimal remainingMonthlyIncome = Math.Round(monthlyNetIncome - monthlyLivingExpe
 
 decimal currentDtiDisplay = Math.Round(currentDtiExact, 2, MidpointRounding.AwayFromZero);
 decimal updatedDtiDisplay = Math.Round(updatedDtiExact, 2, MidpointRounding.AwayFromZero);
+
+// 2.4 Eligibility and Risk
+StringBuilder rejectionReasons = new StringBuilder();
+
+if (ageYears < 21 || ageYears > 60)
+{
+    rejectionReasons.AppendLine("- Customer age must be between 21 and 60 years.");
+}
+
+if (monthlyNetIncome < 5000m)
+{
+    rejectionReasons.AppendLine("- Monthly net income must be at least 5,000.00 EGP.");
+}
+
+if (employmentMonths < 6)
+{
+    rejectionReasons.AppendLine("- Employment duration must be at least 6 completed months.");
+}
+
+if (durationMonths < 6 || durationMonths > 60)
+{
+    rejectionReasons.AppendLine("- Financing duration must be between 6 and 60 months.");
+}
+
+if (requestedAmount > 500000m)
+{
+    rejectionReasons.AppendLine("- Requested financing amount must not exceed 500,000.00 EGP.");
+}
+
+if (updatedDtiExact > 40m)
+{
+    rejectionReasons.AppendLine("- Updated debt-to-income ratio must not exceed 40.00%.");
+}
+
+if (remainingMonthlyIncome < 2000m)
+{
+    rejectionReasons.AppendLine("- Remaining monthly income must be at least 2,000.00 EGP.");
+}
+
+bool isApproved = rejectionReasons.Length == 0;
+string applicationDecision = isApproved ? "APPROVED" : "REJECTED";
+
+string riskLevel;
+if (updatedDtiExact <= 20m)
+{
+    riskLevel = "Low Risk";
+}
+else if (updatedDtiExact <= 30m)
+{
+    riskLevel = "Medium Risk";
+}
+else if (updatedDtiExact <= 40m)
+{
+    riskLevel = "High Risk";
+}
+else
+{
+    riskLevel = "Unacceptable Risk";
+}
