@@ -347,7 +347,7 @@ if (annualInterestRate == 0m)
 {
     reducingMonthlyInstallment = Math.Round(requestedAmount / durationMonths, 2, MidpointRounding.AwayFromZero);
 }
-else if (durationMonths <= 120 && annualInterestRate <= 1000m)
+else if (durationMonths <= 60 && annualInterestRate <= 200m)
 {
     decimal growthFactor = 1m;
     decimal onePlusRate = 1m + monthlyRate;
